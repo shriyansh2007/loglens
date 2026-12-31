@@ -234,3 +234,5 @@ def test_mixed_valid_and_malformed_log_lines(tmp_path):
         "Database failed",
         "Retrying connection"
     ]
+
+
