@@ -1,0 +1,5 @@
+2026-12-29 10:00:00 INFO Application started
+2026-12-29 10:03:00 WARNING Connection unstable
+2026-12-29 10:05:00 ERROR Database failed
+2026-12-29 10:07:00 INFO Retrying connection
+2026-12-29 10:08:00 ERROR Connection timeout
