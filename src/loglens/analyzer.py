@@ -127,7 +127,7 @@ def analyze_log_file(path, window_minutes=5):
         "message": "Root cause investigation timeline generated."
     }
 
-    
+
 def generate_report(result):
     if result["status"] == "file_not_found":
         return "Log file not found."
@@ -163,6 +163,38 @@ def generate_report(result):
         report_lines.append(
             f"{timestamp_str} {entry['level']} {entry['message']}"
         )
+        # Generate log-level statistics for the investigation timeline.
+    summary = summarize_log_levels(result["timeline"])
+
+    report_lines.extend([
+        "",
+        "Log Level Summary",
+        "-" * 40,
+        f"DEBUG: {summary['DEBUG']}",
+        f"INFO: {summary['INFO']}",
+        f"WARNING: {summary['WARNING']}",
+        f"ERROR: {summary['ERROR']}",
+        f"TOTAL: {summary['TOTAL']}",
+    ])
 
     return "\n".join(report_lines)
+
+
+def summarize_log_levels(entries):
+    summary = {
+        "DEBUG": 0,
+        "INFO": 0,
+        "WARNING": 0,
+        "ERROR": 0,
+    }
+
+    for entry in entries:
+        level = entry["level"]
+
+        if level in summary:
+            summary[level] += 1
+
+    summary["TOTAL"] = sum(summary.values())
+
+    return summary
     

@@ -14,6 +14,8 @@ Instead of looking at errors in isolation, LogLens collects surrounding log even
 - **Malformed Input Handling:** Ignores invalid log lines while processing valid entries.
 - **File Error Handling:** Handles missing files, permission errors, and invalid directory paths.
 - **Command-Line Interface:** Generates an investigation report directly in the terminal.
+- **Log-Level Statistics:** Provides DEBUG, INFO, WARNING, ERROR, and TOTAL counts for the investigation timeline.
+- **Automated Testing:** Includes pytest tests for analyzer functionality and CLI behaviour.
 
 ## How It Works
 
@@ -22,7 +24,7 @@ Instead of looking at errors in isolation, LogLens collects surrounding log even
 3. Identifies the earliest error.
 4. Calculates an investigation window around that error.
 5. Collects all valid log entries within the window.
-6. Generates a readable investigation report.
+6. Generates a readable investigation report with log-level statistics.
 
 By default, the investigation window covers **5 minutes before and 5 minutes after** the earliest error.
 
@@ -91,13 +93,28 @@ python -m pip install -e .
 Run LogLens using:
 
 ```bash
-python -m loglens path/to/your/logfile.log
+python -m loglens sample.log
 ```
 
-For example:
+The default investigation window is 5 minutes before and after the earliest error.
+
+You can customize the investigation window using `--window`:
 
 ```bash
-python -m loglens sample.log
+# 10-minute investigation window
+python -m loglens sample.log --window 10
+
+# 2-minute investigation window
+python -m loglens sample.log --window 2
+
+# Zero-minute investigation window
+python -m loglens sample.log --window 0
+```
+
+To view available CLI options:
+
+```bash
+python -m loglens --help
 ```
 
 ## Example
@@ -129,9 +146,17 @@ Investigation Timeline:
 2026-12-29 10:05:00 ERROR Database failed
 2026-12-29 10:07:00 INFO Retrying connection
 2026-12-29 10:08:00 ERROR Connection timeout
+
+Log Level Summary
+----------------------------------------
+DEBUG: 0
+INFO: 2
+WARNING: 1
+ERROR: 2
+TOTAL: 5
 ```
 
-The report includes valid log entries within five minutes before and after the earliest error.
+The report includes valid log entries within five minutes before and after the earliest error. The statistics count only entries included in the investigation timeline.
 
 ## Running Tests
 
@@ -180,8 +205,7 @@ loglens/
 Some planned improvements include:
 
 - Support for additional log formats.
-- Configurable investigation windows through CLI arguments.
-- Exporting investigation reports to files.
+- Exporting investigation reports to JSON and text files.
 - Improved error pattern analysis.
 - More advanced root-cause investigation capabilities.
 

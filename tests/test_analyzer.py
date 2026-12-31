@@ -236,3 +236,91 @@ def test_mixed_valid_and_malformed_log_lines(tmp_path):
     ]
 
 
+def test_summarize_log_levels():
+    from loglens.analyzer import summarize_log_levels
+
+    entries = [
+        {"level": "INFO", "message": "Started"},
+        {"level": "WARNING", "message": "Unstable"},
+        {"level": "ERROR", "message": "Failed"},
+        {"level": "ERROR", "message": "Timeout"},
+        {"level": "DEBUG", "message": "Retrying"},
+    ]
+
+    summary = summarize_log_levels(entries)
+
+    assert summary == {
+        "DEBUG": 1,
+        "INFO": 1,
+        "WARNING": 1,
+        "ERROR": 2,
+        "TOTAL": 5,
+    }
+
+
+def test_summarize_empty_timeline():
+    from loglens.analyzer import summarize_log_levels
+
+    summary = summarize_log_levels([])
+
+    assert summary == {
+        "DEBUG": 0,
+        "INFO": 0,
+        "WARNING": 0,
+        "ERROR": 0,
+        "TOTAL": 0,
+    }
+
+
+def test_summarize_info_only_timeline():
+    from loglens.analyzer import summarize_log_levels
+
+    entries = [
+        {"level": "INFO", "message": "Application started"},
+        {"level": "INFO", "message": "Connection established"},
+    ]
+
+    summary = summarize_log_levels(entries)
+
+    assert summary == {
+        "DEBUG": 0,
+        "INFO": 2,
+        "WARNING": 0,
+        "ERROR": 0,
+        "TOTAL": 2,
+    }
+
+
+def test_generate_report_includes_log_level_summary():
+    from loglens.analyzer import generate_report
+
+    result = {
+        "status": "error_found",
+        "earliest_errors": [
+            {
+                "timestamp": datetime(2026, 12, 29, 10, 5, 0),
+                "level": "ERROR",
+                "message": "Database failed",
+            }
+        ],
+        "timeline": [
+            {"timestamp": datetime(2026, 12, 29, 10, 0, 0),
+             "level": "INFO", "message": "Started"},
+            {"timestamp": datetime(2026, 12, 29, 10, 3, 0),
+             "level": "WARNING", "message": "Unstable"},
+            {"timestamp": datetime(2026, 12, 29, 10, 5, 0),
+             "level": "ERROR", "message": "Database failed"},
+            {"timestamp": datetime(2026, 12, 29, 10, 7, 0),
+             "level": "DEBUG", "message": "Retrying"},
+        ],
+        "message": "Root cause investigation timeline generated.",
+    }
+
+    report = generate_report(result)
+
+    assert "Log Level Summary" in report
+    assert "DEBUG: 1" in report
+    assert "INFO: 1" in report
+    assert "WARNING: 1" in report
+    assert "ERROR: 1" in report
+    assert "TOTAL: 4" in report
